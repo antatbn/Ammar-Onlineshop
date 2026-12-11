@@ -44,10 +44,6 @@
     </div>
     <div class="flex items-center gap-2 bg-[#F6F6F7] px-4 py-2.5 rounded-2xl"><span class="w-2 h-2 rounded-full bg-[#2AD485]"></span><span id="activeDeductionCount" class="text-xs font-bold">0 / 0 deducted</span></div>
   </div>
-  <div class="pt-5">
-    <h2 class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-3">Deduction from each Dropship</h2>
-    <div id="deductionBreakdownList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
-  </div>
   <div class="pt-6 mt-6 border-t border-neutral-100">
   <h2 class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-3">Deduction History</h2>
   <div id="historyList" class="space-y-2 max-h-[200px] overflow-y-auto pr-2 history-scroll">
@@ -96,7 +92,7 @@ function renderHistory(){
   if(!historyData.length){ el.innerHTML = `<p class="text-xs text-neutral-400">No history yet.</p>`; return; }
   el.innerHTML = historyData.map(h => {
     const d = new Date(h.date);
-    const dateStr = d.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'}) + ' ' + d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+    const dateStr = d.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
     return `<div class="flex justify-between items-center px-3.5 py-2.5 rounded-2xl bg-[#F6F6F7]">
       <div><div class="text-[13px] font-bold">${h.name}</div><div class="text-[11px] text-neutral-400">${dateStr}</div></div>
       <div class="text-right"><div class="text-[12px] font-extrabold text-[#FA714D]">-${formatBND(h.deducted)}</div><div class="text-[11px] text-neutral-400">Net ${formatBND(h.net)}</div></div>
@@ -105,20 +101,15 @@ function renderHistory(){
 }
 
 function renderDashboard(){
-  const grid=document.getElementById('dropshipGrid'), list=document.getElementById('deductionBreakdownList');
+  const grid=document.getElementById('dropshipGrid');
   grid.innerHTML=dropshippers.map((ds,idx)=>{
     const remaining=+(ds.grossBalance-ds.deducted).toFixed(2), has=ds.deducted>0;
     return `<article class="ds-card bg-white rounded-[24px] p-5 border ${has?'border-[#FA714D]/40':'border-transparent'} shadow flex flex-col justify-between">
       <div class="flex justify-between"><div><h3 class="text-[15px] font-bold">${ds.name}</h3><span class="text-[11px] text-neutral-400">Dropshipper</span></div><span class="w-2 h-2 rounded-full" style="background:${ds.accent}"></span></div>
       <div class="mt-4 bg-[#F6F6F7] rounded-[18px] p-3 flex justify-between items-center">
         <div><div class="text-[10px] uppercase text-neutral-400 font-semibold">Net Balance</div><div class="text-[17px] font-extrabold">${formatBND(remaining)}</div></div>
-        ${has ? `<div class="text-right"><div class="text-[10px] uppercase text-neutral-400 font-semibold">Deducted</div><div class="text-[13px] font-bold text-[#FA714D]">-${formatBND(ds.deducted)}</div></div>` : ''}
       </div>
     </article>`}).join('');
-  const deductedDropshippers = dropshippers.map((ds, idx) => ({ ...ds, originalIdx: idx })).filter(ds => ds.deducted > 0);
-  list.innerHTML = deductedDropshippers.length > 0 
-    ? deductedDropshippers.map(ds => `<div class="flex justify-between px-3.5 py-2.5 rounded-2xl bg-[#F6F6F7]"><span class="text-[13px] font-bold">${ds.name}</span><span class="text-[12px] font-extrabold text-[#FA714D]">-${formatBND(ds.deducted)}</span></div>`).join('')
-    : `<div class="col-span-full text-xs text-neutral-400 py-2">No deductions recorded yet.</div>`;
   const total=dropshippers.reduce((s,d)=>s+d.deducted,0), active=deductedDropshippers.length;
   document.getElementById('headerActiveDsCount').textContent=`${dropshippers.length} Active Dropshippers`;
   document.getElementById('sectionDsCountLabel').textContent=`Dropship Team (${dropshippers.length})`;
