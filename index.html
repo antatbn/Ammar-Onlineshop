@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   body{font-family:'Inter',sans-serif;background:#F4F4F5;color:#171717}
-  .ds-card{transition:.18s}.ds-card:hover{transform:translateY(-2px)}
+  .ds-card{transition:.18s}
   @keyframes slideUpFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
   .toast-enter{animation:slideUpFade .22s ease-out forwards}
 </style>
@@ -17,7 +17,6 @@
 <body class="min-h-screen antialiased">
 <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
 
-<!-- HEADER - SUDAH BUANG BUTTON ADD DS & SYNC -->
 <header class="flex flex-wrap items-center justify-between gap-4 mb-6">
   <div class="flex items-center gap-3">
     <div class="w-10 h-10 rounded-2xl bg-[#171717] flex items-center justify-center"><span class="text-white font-black">A</span></div>
@@ -51,27 +50,11 @@
   </div>
   <div class="pt-6 mt-6 border-t border-neutral-100">
   <h2 class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-3">Deduction History</h2>
-  <div id="historyList" class="space-y-2">
+  <div id="historyList" class="space-y-2 max-h-[200px] overflow-y-auto pr-2 history-scroll">
     <p class="text-xs text-neutral-400">No history yet.</p>
   </div>
 </div>
 </section>
-</div>
-
-<!-- EDIT / DEDUCT MODAL -->
-<div id="customDeductModal" class="fixed inset-0 z-50 bg-black/35 hidden items-center justify-center p-4">
-  <div class="bg-white rounded-[26px] w-full max-w-sm p-6 shadow-2xl">
-    <div class="flex justify-between mb-4"><div><h4 id="modalDsName" class="text-base font-extrabold">Deduct Commission</h4><p id="modalDsAvailable" class="text-xs text-neutral-400">Gross balance: BND$0.00</p></div><button onclick="closeCustomModal()" class="w-8 h-8 rounded-full bg-neutral-100">&times;</button></div>
-    <form onsubmit="applyCustomDeduction(event)" class="space-y-3.5">
-      <div><label class="block text-xs font-semibold text-neutral-600 mb-1">Deduction Amount (BND$)</label><input id="customDeductInput" type="number" step="0.01" min="0" placeholder="0.00" class="w-full rounded-2xl bg-[#F6F6F7] px-3.5 py-2.5 text-sm font-bold outline-none" /></div>
-      <div class="flex gap-2">
-        <button type="button" onclick="setModalPreset(10)" class="flex-1 py-2 rounded-full bg-neutral-100 text-xs font-bold">BND$10</button>
-        <button type="button" onclick="setModalPreset(20)" class="flex-1 py-2 rounded-full bg-neutral-100 text-xs font-bold">BND$20</button>
-        <button type="button" onclick="setModalMax()" class="flex-1 py-2 rounded-full bg-neutral-100 text-xs font-bold">MAX</button>
-      </div>
-      <div class="flex justify-end gap-2 pt-1"><button type="button" onclick="closeCustomModal()" class="px-4 py-2.5 rounded-full text-xs font-semibold bg-neutral-100">Cancel</button><button class="px-5 py-2.5 rounded-full text-xs font-bold bg-[#171717] text-white">Save to Sheet</button></div>
-    </form>
-  </div>
 </div>
 
 <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -87,14 +70,12 @@ const initialDropshippers = [
   {id:'aminah',name:'Ds Aminah',grossBalance:0,deducted:0,accent:'#2AD485'}
 ];
 let dropshippers = JSON.parse(JSON.stringify(initialDropshippers));
-let activeModalIndex = null;
 
 function formatBND(v){return `BND$${Number(v||0).toFixed(2)}`}
 function refreshIcons(){if(window.lucide) lucide.createIcons()}
 
 let historyData = [];
 
-// ✅ AUTO SYNC + BACA HISTORY
 async function loadFromSheet(){
   if(!SHEET_API_URL || SHEET_API_URL.includes('PASTE')){document.getElementById('syncStatus').textContent='Offline - using local data';return}
   try{
@@ -107,11 +88,6 @@ async function loadFromSheet(){
     renderDashboard();
     renderHistory();
   }catch(e){document.getElementById('syncStatus').textContent='Sync failed - showing local data';}
-}
-
-async function saveToSheet(action, payload){
-  if(!SHEET_API_URL || SHEET_API_URL.includes('PASTE')) return;
-  try{ await fetch(SHEET_API_URL,{method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({action,...payload})}); }catch(e){}
 }
 
 function renderHistory(){
@@ -132,7 +108,7 @@ function renderDashboard(){
   const grid=document.getElementById('dropshipGrid'), list=document.getElementById('deductionBreakdownList');
   grid.innerHTML=dropshippers.map((ds,idx)=>{
     const remaining=+(ds.grossBalance-ds.deducted).toFixed(2), has=ds.deducted>0;
-    return `<article onclick="openCustomModal(${idx})" class="ds-card bg-white rounded-[24px] p-5 border ${has?'border-[#FA714D]/40':'border-transparent'} cursor-pointer shadow flex flex-col justify-between">
+    return `<article class="ds-card bg-white rounded-[24px] p-5 border ${has?'border-[#FA714D]/40':'border-transparent'} shadow flex flex-col justify-between">
       <div class="flex justify-between"><div><h3 class="text-[15px] font-bold">${ds.name}</h3><span class="text-[11px] text-neutral-400">Dropshipper</span></div><span class="w-2 h-2 rounded-full" style="background:${ds.accent}"></span></div>
       <div class="mt-4 bg-[#F6F6F7] rounded-[18px] p-3 flex justify-between items-center">
         <div><div class="text-[10px] uppercase text-neutral-400 font-semibold">Net Balance</div><div class="text-[17px] font-extrabold">${formatBND(remaining)}</div></div>
@@ -141,32 +117,19 @@ function renderDashboard(){
     </article>`}).join('');
   const deductedDropshippers = dropshippers.map((ds, idx) => ({ ...ds, originalIdx: idx })).filter(ds => ds.deducted > 0);
   list.innerHTML = deductedDropshippers.length > 0 
-    ? deductedDropshippers.map(ds => `<div onclick="openCustomModal(${ds.originalIdx})" class="flex justify-between px-3.5 py-2.5 rounded-2xl bg-[#F6F6F7] cursor-pointer"><span class="text-[13px] font-bold">${ds.name}</span><span class="text-[12px] font-extrabold text-[#FA714D]">-${formatBND(ds.deducted)}</span></div>`).join('')
+    ? deductedDropshippers.map(ds => `<div class="flex justify-between px-3.5 py-2.5 rounded-2xl bg-[#F6F6F7]"><span class="text-[13px] font-bold">${ds.name}</span><span class="text-[12px] font-extrabold text-[#FA714D]">-${formatBND(ds.deducted)}</span></div>`).join('')
     : `<div class="col-span-full text-xs text-neutral-400 py-2">No deductions recorded yet.</div>`;
   const total=dropshippers.reduce((s,d)=>s+d.deducted,0), active=deductedDropshippers.length;
   document.getElementById('headerActiveDsCount').textContent=`${dropshippers.length} Active Dropshippers`;
   document.getElementById('sectionDsCountLabel').textContent=`Dropship Team (${dropshippers.length})`;
   document.getElementById('claimCommissionDisplay').textContent=formatBND(total);
   document.getElementById('activeDeductionCount').textContent=`${active} / ${dropshippers.length} deducted`;
-  document.getElementById('claimSummaryNote').textContent=active>0?`Aggregated from ${active} dropshipper(s).`:'No deductions claimed yet. Click any dropship card to deduct.';
+  document.getElementById('claimSummaryNote').textContent=active>0?`Aggregated from ${active} dropshipper(s).`:'No deductions claimed yet.';
   refreshIcons();
 }
 
-function openCustomModal(i){activeModalIndex=i; const ds=dropshippers[i];
-  document.getElementById('modalDsName').textContent=`Deduct from ${ds.name}`;
-  document.getElementById('modalDsAvailable').textContent=`Gross balance: ${formatBND(ds.grossBalance)}`;
-  document.getElementById('customDeductInput').value=ds.deducted>0?ds.deducted.toFixed(2):'';
-  const m=document.getElementById('customDeductModal'); m.classList.remove('hidden'); m.classList.add('flex');}
-function closeCustomModal(){const m=document.getElementById('customDeductModal'); m.classList.add('hidden'); m.classList.remove('flex'); activeModalIndex=null;}
-function setModalPreset(a){document.getElementById('customDeductInput').value=a.toFixed(2)}
-function setModalMax(){if(activeModalIndex!==null) document.getElementById('customDeductInput').value=dropshippers[activeModalIndex].grossBalance.toFixed(2)}
-async function applyCustomDeduction(e){e.preventDefault(); if(activeModalIndex===null) return; const ds=dropshippers[activeModalIndex];
-  const raw=parseFloat(document.getElementById('customDeductInput').value); ds.deducted=+Math.max(0,Math.min(isNaN(raw)?0:raw, ds.grossBalance)).toFixed(2);
-  await saveToSheet('update',{oldName:ds.name, name:ds.name, grossBalance:ds.grossBalance, deducted:ds.deducted});
-  closeCustomModal(); renderDashboard(); showToast(`Updated ${ds.name} (${formatBND(ds.deducted)} deducted)`);}
 function showToast(msg){const c=document.getElementById('toastContainer'); const t=document.createElement('div'); t.className='toast-enter bg-[#171717] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg'; t.textContent=msg; c.appendChild(t); setTimeout(()=>t.remove(),2600);}
 
-// ✅ AUTO SYNC BILA BUKA WEB + REFRESH SETIAP 30 SAAT
 window.addEventListener('DOMContentLoaded', () => {
   renderDashboard();
   loadFromSheet();
