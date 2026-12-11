@@ -104,8 +104,9 @@ function renderDashboard(){
     return `<article class="ds-card bg-white rounded-[24px] p-5 border ${has?'border-[#FA714D]/40':'border-transparent'} shadow flex flex-col justify-between">
       <div class="flex justify-between"><div><h3 class="text-[15px] font-bold">${ds.name}</h3><span class="text-[11px] text-neutral-400">Dropshipper</span></div><span class="w-2 h-2 rounded-full" style="background:${ds.accent}"></span></div>
       <div class="mt-4 bg-[#F6F6F7] rounded-[18px] p-3 flex justify-between items-center">
-        <div><div class="text-[10px] uppercase text-neutral-400 font-semibold">Net Balance</div><div class="text-[17px] font-extrabold">${formatBND(remaining)}</div></div>
-      </div>
+  <div><div class="text-[10px] uppercase text-neutral-400 font-semibold">Net Balance</div><div class="text-[17px] font-extrabold">${formatBND(remaining)}</div></div>
+  ${has ? `<div class="text-right"><div class="text-[10px] uppercase text-neutral-400 font-semibold">Deducted</div><div class="text-[13px] font-bold text-[#FA714D]">-${formatBND(ds.deducted)}</div></div>` : ''}
+</div>
     </article>`}).join('');
   const total = historyData.length ? historyData.reduce((s,h)=>s+Number(h.deducted||0),0) : dropshippers.reduce((s,d)=>s+d.deducted,0);
 const active = historyData.length ? historyData.length : dropshippers.filter(ds=>ds.deducted>0).length;
