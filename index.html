@@ -38,12 +38,9 @@
 <section class="bg-white rounded-[28px] p-6 sm:p-8 shadow border border-neutral-100">
   <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-neutral-100">
     <div>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F6F6F7] text-[11px] font-semibold text-neutral-600 mb-3"><span class="w-2 h-2 rounded-full bg-[#2AD485]"></span><span>Claim Commission</span></div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F6F6F7] text-[11px] font-semibold text-neutral-600 mb-3"><span class="w-2 h-2 rounded-full bg-[#2AD485]"></span><span>All Dropship Claim Commission</span></div>
       <div id="claimCommissionDisplay" class="text-4xl sm:text-5xl font-extrabold tracking-tight">BND$0.00</div>
       <p id="claimSummaryNote" class="text-xs text-neutral-400 mt-2">Loading from Google Sheet...</p>
-    </div>
-    <div class="flex items-center gap-2 bg-[#F6F6F7] px-4 py-2.5 rounded-2xl"><span class="w-2 h-2 rounded-full bg-[#2AD485]"></span><span id="activeDeductionCount" class="text-xs font-bold">0 / 0 deducted</span></div>
-  </div>
   <div class="pt-6 mt-6 border-t border-neutral-100">
   <h2 class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-3">Deduction History</h2>
   <div id="historyList" class="space-y-2 max-h-[200px] overflow-y-auto pr-2 history-scroll">
@@ -110,11 +107,12 @@ function renderDashboard(){
         <div><div class="text-[10px] uppercase text-neutral-400 font-semibold">Net Balance</div><div class="text-[17px] font-extrabold">${formatBND(remaining)}</div></div>
       </div>
     </article>`}).join('');
-  const total=dropshippers.reduce((s,d)=>s+d.deducted,0), active=deductedDropshippers.length;
+  const total = historyData.length ? historyData.reduce((s,h)=>s+Number(h.deducted||0),0) : dropshippers.reduce((s,d)=>s+d.deducted,0);
+const active = historyData.length ? historyData.length : dropshippers.filter(ds=>ds.deducted>0).length;
   document.getElementById('headerActiveDsCount').textContent=`${dropshippers.length} Active Dropshippers`;
   document.getElementById('sectionDsCountLabel').textContent=`Dropship Team (${dropshippers.length})`;
   document.getElementById('claimCommissionDisplay').textContent=formatBND(total);
-  document.getElementById('activeDeductionCount').textContent=`${active} / ${dropshippers.length} deducted`;
+  document.getElementById('claimSummaryNote').textContent=active>0?`Aggregated from ${active} dropshipper(s).`:'No deductions claimed yet.';
   document.getElementById('claimSummaryNote').textContent=active>0?`Aggregated from ${active} dropshipper(s).`:'No deductions claimed yet.';
   refreshIcons();
 }
